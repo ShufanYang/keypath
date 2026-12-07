@@ -212,10 +212,14 @@ details p{margin:6px 0 0}
 @media(max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
 @media(max-width:460px){.wrap{padding:0 0 24px}.phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none}.status{display:none}.rail{padding:0 16px}}
+.apponly .rail{display:none}
+.apponly .wrap{grid-template-columns:auto;justify-content:center}
+@media(max-width:460px){.apponly .wrap{padding:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
+<script>if(!/presenter/.test(location.search+location.hash))document.body.classList.add('apponly')</script>
 <main class="wrap">
   <div class="phone" id="phone" aria-label="KeyPath app">
     <div class="status"><span>9:41</span><span class="notch"></span><span>100%</span></div>
