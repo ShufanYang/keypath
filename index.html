@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KeyPath App Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE everyday product demo for a class pitch: confident, clean, shipped-app feel
+   IDEA the KeyPath phone app from the deck mockups, working end to end, with a presenter's rail beside it
+   PICTURE the live phone: link bank, verify rent, check a listing, score with what-ifs, match help, lender portal
+   COLOUR deck colours: forest #0F3D2E ground, mint #2DB672 for verified, amber #F2B134 accent, phone screen #F3F6F5
+   TYPE Plus Jakarta Sans throughout, 800 for titles and big figures
+   LAYOUT laptop: phone left, rail right (talk track, controls, live revenue); phone: app fills the screen, rail below */
+:root{color-scheme:light;--forest:#0F3D2E;--forest2:#174d3b;--mint:#2DB672;--mintbg:#e3efe9;--amber:#F2B134;--amberbg:#fdf1d8;--amberink:#9A6A00;--scr:#F3F6F5;--card:#fff;--ink:#11231c;--mute:#5B6B66;--line:#e5ebe8;--red:#c8442f;--redbg:#fbe6e1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--forest);color:#fff;font:16px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
+.phone{width:390px;height:812px;border:12px solid #101312;border-radius:56px;background:var(--scr);color:var(--ink);position:relative;overflow:hidden;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);display:flex;flex-direction:column}
+.status{display:flex;justify-content:space-between;align-items:center;padding:14px 28px 4px;font-weight:700;font-size:15px}
+.notch{width:110px;height:30px;background:#101312;border-radius:20px}
+.screen{flex:1;overflow-y:auto;padding:8px 18px 24px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.top{display:flex;justify-content:space-between;align-items:center;margin:6px 0 16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--forest)}
+.k{width:36px;height:36px;border-radius:10px;background:var(--forest);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:19px}
+.av{width:40px;height:40px;border-radius:50%;background:var(--amber);color:var(--forest);display:grid;place-items:center;font-weight:800;font-size:15px}
+h2{font-size:27px;line-height:1.1;letter-spacing:-.02em;margin:0;color:var(--forest);font-weight:800}
+.sub{color:var(--mute);margin:4px 0 14px;font-size:14px}
+.card{background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,61,46,.06)}
+.card>b:first-child{display:block;margin-bottom:4px}
+.dark{background:var(--forest);color:#fff}
+.lbl{font-size:13px;color:var(--mute);font-weight:600}
+.dark .lbl{color:#bfd6cc}
+.big{font-size:50px;font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.big em{font-style:normal;color:var(--amber)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;background:var(--mintbg);color:var(--forest)}
+.ic.a{background:var(--amberbg);color:var(--amberink)}
+.ic.r{background:var(--redbg);color:var(--red)}
+.ic.g{background:#eef1f0;color:#8a9893}
+.rt{flex:1}
+.rt b{display:block;font-size:15px;line-height:1.25}
+.rt span{font-size:13px;color:var(--mute)}
+.pill{flex:none;font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px;background:var(--mintbg);color:#18774a;white-space:nowrap}
+.pill.a{background:var(--amberbg);color:var(--amberink)}
+.pill.r{background:var(--redbg);color:var(--red)}
+.sm{flex:none;border:0;border-radius:12px;background:var(--forest);color:#fff;font-weight:700;font-size:14px;padding:8px 12px;min-height:40px}
+.sm.y{background:var(--amber);color:var(--forest)}
+.sm.o{background:var(--mintbg);color:var(--forest)}
+.sm:disabled{opacity:.5;cursor:default}
+.yr{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:4px 0 8px}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.m{aspect-ratio:1;border-radius:6px;background:#e1e8e5}
+.m.ok{background:var(--mint)}.m.late{background:var(--red)}
+.tx{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.tx:first-of-type{border-top:0}
+.tx span:nth-child(2){font-weight:700;text-align:right;white-space:nowrap}
+.tx span:nth-child(n+3){font-size:13px;color:var(--mute)}
+.tx .late{color:var(--red)}
+.ring{position:relative;width:170px;height:170px;margin:0 auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-dashoffset .5s ease}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:54px;line-height:1;font-weight:800;color:var(--forest)}
+.c{text-align:center}
+.price{font-size:32px;font-weight:800;color:var(--forest);letter-spacing:-.02em}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 0;font-size:14px}
+.bk b{font-weight:700;text-align:right;white-space:nowrap}
+.bk .tr{grid-column:1/-1;height:8px;border-radius:99px;background:#e7edea;overflow:hidden}
+.bk .tr i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .4s}
+.wi{margin:10px 0 4px}
+.wi label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.wi label span{font-weight:800;color:var(--forest)}
+.wi input{width:100%;accent-color:var(--forest);height:30px;margin:2px 0}
+.bar{height:10px;border-radius:99px;background:#3d6658;margin:12px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber);border-radius:99px;transition:width .6s}
+.scan{height:8px;border-radius:99px;background:#e7edea;overflow:hidden;margin:14px 0 6px}
+.scan i{display:block;height:100%;width:40%;background:var(--mint);border-radius:99px;animation:sc 1.1s ease-in-out infinite}
+@keyframes sc{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.cta{display:block;width:100%;border:0;border-radius:18px;padding:14px;font-weight:800;font-size:17px;background:var(--forest);color:#fff;min-height:52px}
+.cta.y{background:var(--amber);color:var(--forest)}
+.cta:disabled{opacity:.55;cursor:default}
+.chk{font-weight:800;font-size:20px;color:var(--mint)}
+.chk.no{color:var(--red)}.chk.w{color:var(--amber)}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-size:14px;font-weight:600;color:var(--ink);min-height:40px}
+.tabs button[aria-pressed=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
+.save{background:var(--mintbg);border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.save b{color:var(--forest)}
+.path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;margin:6px 0 2px}
+.path:before{content:"";position:absolute;left:12%;right:12%;top:21px;height:3px;background:#3d6658}
+.path button{position:relative;border:0;background:none;color:#fff;display:grid;justify-items:center;gap:4px;padding:0;min-height:44px}
+.path i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;background:#2a5a49;border:2px solid #3d6658;font-size:15px}
+.path .done i{background:var(--mint);border-color:var(--mint);color:var(--forest)}
+.path .now i{background:var(--amber);border-color:var(--amber);color:var(--forest)}
+.path b{font-size:13px}
+.path span{font-size:12px;color:#bfd6cc;white-space:nowrap}
+.nav{display:flex;background:#fff;border-top:1px solid var(--line);padding:8px 10px 18px}
+.nav button{flex:1;border:0;background:none;display:grid;justify-items:center;gap:4px;font-size:13px;font-weight:700;color:#8a9893;min-height:56px}
+.nav button i{width:40px;height:30px;border-radius:10px;background:#e7edea;display:grid;place-items:center;font-style:normal;font-size:15px}
+.nav button[aria-current=page]{color:var(--forest)}
+.nav button[aria-current=page] i{background:var(--forest);color:var(--amber)}
+.sheet{z-index:4;position:absolute;inset:0;background:rgba(10,30,22,.45);display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{background:#fff;border-radius:28px 28px 0 0;padding:22px 22px 30px;width:100%;max-height:88%;overflow-y:auto}
+button.av{border:0;padding:0;min-width:44px;min-height:44px;width:44px;height:44px}
+button.av:hover{filter:brightness(1.05);box-shadow:0 0 0 3px var(--amberbg)}
+.ph{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ph .av{width:56px;height:56px;font-size:20px}
+.sec{font-size:13px;font-weight:700;color:var(--mute);margin:16px 0 2px}
+.sheet h3{margin:0 0 6px;font-size:21px;color:var(--forest)}
+.sheet ul{padding-left:18px;margin:8px 0 16px;font-size:15px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;border:1px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;margin-bottom:8px;text-align:left;min-height:56px}
+.ghost{background:none;border:0;color:var(--mute);font-weight:700;width:100%;padding:12px;min-height:44px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--forest);color:#fff;border-radius:16px;padding:12px 16px;font-size:14px;font-weight:600;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.lead{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:#fff}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-top:8px}
+.kv span:nth-child(even){font-weight:700;text-align:right;white-space:nowrap}
+.fee{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-weight:800;color:var(--forest)}
+.empty{text-align:center;color:var(--mute);padding:24px 10px;font-size:15px}
+.rail h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:4px 0 10px;font-weight:800}
+.lead-in{color:#cfe2da;max-width:60ch;margin:0 0 20px}
+.blk{background:var(--forest2);border-radius:20px;padding:18px;margin-bottom:14px}
+.blk h4{margin:0 0 10px;font-size:15px;color:#cfe2da;font-weight:600}
+.talk{background:var(--amber);color:var(--forest)}
+.talk h4{color:#5a430c}
+.talk p{margin:0;font-size:17px;font-weight:600;line-height:1.45}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{border:1.5px solid #3f6d5d;background:none;color:#fff;border-radius:14px;padding:10px 14px;font-weight:700;min-height:44px;text-align:left}
+.seg button small{display:block;font-weight:500;color:#bcd3c9;font-size:13px}
+.seg button[aria-pressed=true]{background:#fff;border-color:#fff;color:var(--forest)}
+.seg button[aria-pressed=true] small{color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.steps button{width:100%;display:flex;gap:12px;align-items:center;border:0;background:none;color:#fff;text-align:left;padding:8px 10px;border-radius:12px;min-height:48px}
+.steps button:hover{background:#21574480}
+.steps button[aria-current=step]{background:#235a47}
+.steps .n{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--amber);color:var(--amber);display:grid;place-items:center;font-weight:800;font-size:14px}
+.steps button[aria-current=step] .n{background:var(--amber);color:var(--forest)}
+.steps b{display:block;font-size:15px}
+.steps small{display:block;font-size:13px;color:#bcd3c9}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.two .blk{margin:0}
+.ledger{font-size:14px}
+.ledger div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid #2e6150}
+.ledger div:first-child{border-top:0}
+.ledger b{white-space:nowrap;color:var(--amber)}
+.ledger small{display:block;color:#a9c4b9}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:10px;border-top:2px solid #3f6d5d;font-weight:800}
+.tot b{font-size:26px;color:var(--amber);white-space:nowrap}
+.note{font-size:13px;color:#9fbcb0;margin:10px 0 0}
+.coach{display:flex;align-items:center;gap:12px;background:var(--amberbg);border:1.5px solid var(--amber);border-radius:18px;padding:12px 14px;margin-bottom:14px}
+.coach .rt b{font-size:14px;line-height:1.35}
+.coach .rt span{font-size:12px;font-weight:700;color:var(--amberink)}
+.coach.done{background:var(--mintbg);border-color:var(--mint)}
+.coach.done .rt span{color:#18774a}
+.pulse{animation:pu 1.2s ease-out 3;position:relative;z-index:1}
+@keyframes pu{0%{box-shadow:0 0 0 0 rgba(242,177,52,.9)}100%{box-shadow:0 0 0 14px rgba(242,177,52,0)}}
+.cl button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-top:1px solid var(--line);background:none;padding:9px 0;text-align:left;color:var(--ink);min-height:48px}
+.cl button:first-of-type{border-top:0}
+.cl .ic{width:30px;height:30px;border-radius:50%;font-size:13px}
+.cl .x{text-decoration:line-through;color:var(--mute)}
+.meter{height:6px;border-radius:99px;background:#e7edea;margin:8px 0 4px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--mint)}
+details{margin-top:10px;font-size:14px;color:var(--mute)}
+summary{cursor:pointer;font-weight:700;color:var(--forest);min-height:32px;display:flex;align-items:center}
+details p{margin:6px 0 0}
+.onb{position:absolute;inset:0;background:var(--forest);color:#fff;display:none;flex-direction:column;padding:70px 26px 34px;z-index:5}
+.onb.on{display:flex}
+.onb .art{flex:1;display:grid;place-items:center}
+.onb .disc{width:190px;height:190px;border-radius:50%;background:#174d3b;display:grid;place-items:center;font-size:76px;font-weight:800;color:var(--amber)}
+.onb h3{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:0 0 10px}
+.onb p{color:#cfe2da;margin:0 0 18px;font-size:16px}
+.onb ul{list-style:none;padding:0;margin:0 0 18px}
+.onb li{display:flex;gap:12px;align-items:center;padding:6px 0;color:#e3efe9}
+.onb li b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--amber);color:var(--forest);display:grid;place-items:center;font-size:14px}
+.dots{display:flex;gap:6px;margin-bottom:18px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#3d6658}
+.dots i.on{width:24px;background:var(--amber)}
+.onb .btns{display:flex;gap:10px}
+.onb .ghost{color:#cfe2da;width:auto;flex:none;padding:12px 16px}
+.car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px 12px;padding:2px 18px 6px;scrollbar-width:none}
+.car::-webkit-scrollbar{display:none}
+.lc{flex:none;width:240px;scroll-snap-align:start;background:#fff;border-radius:18px;overflow:hidden;border:2px solid transparent;box-shadow:0 1px 2px rgba(15,61,46,.08)}
+.lc.sel{border-color:var(--forest)}
+.pic{height:120px;position:relative;background:#dfeae6}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pic .tag{z-index:1;position:absolute;left:8px;bottom:8px;background:rgba(255,255,255,.92);color:var(--forest);font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px}
+.lb{padding:10px 12px 12px}
+.lb b{display:block;font-size:15px;line-height:1.25}
+.lb .p{font-size:20px;font-weight:800;color:var(--forest);white-space:nowrap}
+.lb span{display:block;font-size:13px;color:var(--mute)}
+.la{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.la a{font-size:13px;font-weight:700;color:#18774a;text-decoration:none;white-space:nowrap}
+.la a:hover{text-decoration:underline}
+.hc{background:#fff;border-radius:22px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 2px rgba(15,61,46,.06);border:2px solid transparent}
+.hc.sel{border-color:var(--amber)}
+.hc .pic{height:150px}
+.hc .lb{padding:12px 16px 14px}
+.hc .lb .p{font-size:26px}
+.facts{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute);margin:2px 0 8px}
+.facts b{display:inline;font-size:13px;color:var(--ink)}
+.src{font-size:12px;color:var(--mute);margin:4px 0 12px}
+.talk .tn{margin-top:12px;border:0;border-radius:12px;background:var(--forest);color:#fff;font-weight:800;padding:10px 16px;min-height:44px}
+@media(max-width:1100px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+@media(max-width:460px){.wrap{padding:0 0 24px}.phone{width:100%;height:100svh;border:0;border-radius:0;box-shadow:none}.status{display:none}.rail{padding:0 16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="phone" id="phone" aria-label="KeyPath app">
+    <div class="status"><span>9:41</span><span class="notch"></span><span>100%</span></div>
+    <div class="screen" id="screen"></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sheet" id="sheet"><div id="sheetBody"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="onb" id="onb" role="dialog" aria-label="Welcome to KeyPath"></div>
+  </div>
+
+  <section class="rail">
+    <h1>KeyPath: your rent is your path to the keys</h1>
+    <p class="lead-in">A working demo. Renters verify rent, see how ready they are and find down payment help for free; reporting rent to the credit bureaus is an optional $4.99 a month. Banks, property managers and equity partners pay the rest. Watch the earnings box as you click.</p>
+    <div class="blk talk"><h4 id="talkH">Say this</h4><p id="talk"></p><button class="tn" id="talkNext">Next step →</button></div>
+    <div class="two">
+      <div class="blk"><h4>Walk through the pitch</h4><ol class="steps" id="steps"></ol></div>
+      <div>
+        <div class="blk" style="margin-bottom:14px"><h4>Demo renter</h4><div class="seg" id="people"></div></div>
+        <div class="blk"><h4>Simulate</h4><div class="seg">
+          <button id="payOk">+ On-time rent<small>Score goes up</small></button>
+          <button id="payLate">+ Late rent<small>Score drops</small></button>
+          <button id="reset">Reset<small>Start over</small></button>
+        </div></div>
+      </div>
+    </div>
+    <div class="blk" style="margin-top:14px"><h4>What KeyPath earns in this demo</h4>
+      <div class="ledger" id="ledger"></div>
+      <div class="tot"><span>Renters paid (optional Plus only)</span><b id="rpaid">$0</b></div>
+      <div class="tot" style="border:0;margin:0"><span>KeyPath earned</span><b id="total">$0</b></div>
+      <p class="note">Fees from the deck: ~$250 per consented lender lead (flat, not tied to closing, to stay inside RESPA rules), $1 per unit per month from property managers, and a platform fee from CoSign partners. New: optional KeyPath Plus at $4.99 a month reports rent to the credit bureaus. Verifying, scoring and matching stay free.</p>
+    </div>
+    <p class="note">Sample people, listings, banks, programs, lenders and CoSign terms, made up for a class demo (RE 566).</p>
+  </section>
+</main>
+
+<script>
+{
+const PEOPLE={
+  maria:{name:'Maria R.',ini:'MR',first:'Maria',rent:1850,city:'Seattle, WA',landlord:'Maple Court Apartments',bank:'Evergreen Credit Union',ll:true,start:2025,paid:Array(18).fill('ok'),inc:10500,debt:400,credit:676,savings:3100,blurb:'Verified, almost ready'},
+  devon:{name:'Devon K.',ini:'DK',first:'Devon',rent:1450,city:'Tacoma, WA',landlord:'Harbor View Homes',bank:null,ll:false,start:2026,paid:['ok','ok','late','ok','ok','ok','ok'],inc:5600,debt:650,credit:604,savings:1200,blurb:'New user, nothing linked'},
+  ana:{name:'Ana L.',ini:'AL',first:'Ana',rent:1600,city:'Seattle, WA',landlord:'Lakeview Terrace',bank:'Sound National Bank',ll:true,start:2025,paid:Array(23).fill('ok'),inc:8600,debt:0,credit:0,savings:6000,blurb:'No credit file at all'}
+};
+const money=n=>Number.isInteger(n)?usd(n):'$'+n.toFixed(2);
+const cs=v=>v?v:'No file';
+const BANKS=['Evergreen Credit Union','Sound National Bank','Cascade Savings'];
+const RF='https://www.redfin.com/WA/Seattle/',MV='https://www.movoto.com/seattle-wa/';
+const LISTINGS=[
+  {n:'Station House',addr:'131 10th Ave E',hood:'Capitol Hill',rent:1695,from:0,ba:'1',sf:'878',url:RF+'Station-House/apartment/195166984',art:'brick',c:'#a65a45',fee:50},
+  {n:'Willow Crossing',addr:'6901 Martin Luther King Jr Way S',hood:'Rainier Valley',rent:1849,from:1,ba:'1-2',sf:'',url:RF+'Willow-Crossing/apartment/176051984',art:'mid',c:'#5f7f8f',fee:50},
+  {n:'Telemark Apartments',addr:'2850 NW 56th St',hood:'Ballard',rent:2034,from:0,ba:'2',sf:'',url:RF+'Telemark-Apartments/apartment/2087613',art:'mid',c:'#c9784f',fee:50},
+  {n:'The Wilcox',addr:'2003 NW 57th St',hood:'Ballard',rent:2302,from:1,ba:'1-2',sf:'812-859',url:RF+'The-Wilcox/apartment/109735833',art:'brick',c:'#b8875a',fee:50},
+  {n:'Alt Capitol Hill',addr:'421 Belmont Ave E',hood:'Capitol Hill',rent:2399,from:1,ba:'1',sf:'532-593',url:RF+'Alt-Capitol-Hill/apartment/2081379',art:'tower',c:'#3f5c6e',fee:50},
+  {n:'REO Flats',addr:'1525 14th Ave',hood:'Capitol Hill',rent:2559,from:1,ba:'2',sf:'844-912',url:RF+'REO-Flats/apartment/52429068',art:'mid',c:'#7a8c5a',fee:50}
+];
+const HOMES=[
+  {a:'1400 Hubbell Pl #810',hood:'Downtown',p:398000,bd:2,ba:2,sf:896,hoa:1075,mls:'2607299',st:'For sale',type:'Condo',art:'tower',c:'#56707e',url:MV+'1400-hubbell-pl-810-seattle-wa-98101-501_25016692/'},
+  {a:'120 NW 39th St #208',hood:'Fremont',p:485000,bd:2,ba:2,sf:1007,hoa:1032,mls:'2607426',st:'For sale',type:'Condo',art:'mid',c:'#c47a52',url:MV+'120-nw-39th-st-apt-208-seattle-wa-98107-501_1664794/'},
+  {a:'133 Queen Anne Ave N #304',hood:'Lower Queen Anne',p:519000,bd:2,ba:1,sf:755,hoa:507,mls:'2607509',st:'For sale',type:'Condo',art:'brick',c:'#9c5644',url:MV+'133-queen-anne-ave-n-apt-304-seattle-wa-98109-501_1475924/'},
+  {a:'5103 S Garden Loop Rd #25',hood:'Near Kubota Garden',p:550000,bd:3,ba:2,sf:1134,hoa:225,mls:'2607642',st:'For sale',type:'Condo (home in HOA community)',art:'house',c:'#6f8f9a',url:MV+'5103-s-garden-st-apt-25-seattle-wa-98118-501_2482543/'},
+  {a:'326 NW 80th St #B',hood:'Phinney Ridge / Greenwood',p:649950,bd:2,ba:2,sf:1357,hoa:55,mls:'2607924',st:'Coming soon',type:'Townhouse-style condo, new',art:'town',c:'#3f5f55',url:MV+'326-nw-80th-st-apt-b-seattle-wa-98117-501_2517010/'},
+  {a:'5001 California Ave SW #604',hood:'West Seattle',p:685000,bd:2,ba:2,sf:1228,hoa:710,mls:'2606770',st:'For sale',type:'Condo',art:'mid',c:'#8a7a63',url:MV+'5001-california-ave-sw-apt-604-seattle-wa-98136/pid_qid2vck4zybb/'}
+];
+const RC='https://ssl.cdn-redfin.com/photo/rent/',MP='https://pi.movoto.com/p/501/';
+['e1a7539e-6a39-40a2-a0f8-131057a4f02c/bigphoto/0_1','a21e6ac6-1be7-4b73-8c55-bbda3650625d/bigphoto/0_8','1ca6e769-f378-4418-9393-9052c8ffb291/bigphoto/0_6','b396cc93-b56c-40f7-bfd6-c9fdee9fccf0/bigphoto/0_4','1c96dea8-5dff-4414-acbd-62a1edf64522/bigphoto/0_7','4411f0a6-4ee9-47f5-8f98-277d0a19fbf1/bigphoto/0_4'].forEach((p,i)=>LISTINGS[i].img=RC+p+'.jpg');
+['2607299_0_uBII6r','2607426_0_nyquqU','2607509_0_YvZyIM','2607642_0_bjffAf','2607924_0_6r6IzY','2606770_0_fmqB2Q'].forEach((p,i)=>HOMES[i].img=MP+p+'_t.jpeg');
+const photo=x=>x.img?`<img src="${x.img}" alt="" loading="lazy" referrerpolicy="no-referrer">`:'';
+function art(t,c,k){
+  let s=k*977+13;const r=()=>(s=s*16807%2147483647)/2147483647;
+  const win=(x0,y0,w,h,cols,rows,lit)=>{let o='';const gx=w/cols,gy=h/rows;for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)o+=`<rect x="${x0+i*gx+gx*.2}" y="${y0+j*gy+gy*.22}" width="${gx*.6}" height="${gy*.5}" rx="1.5" fill="${r()<lit?'#ffe7a8':'#dcebf0'}" opacity=".95"/>`;return o};
+  const tree=(x,h)=>`<rect x="${x-2}" y="${150-h*.35}" width="4" height="${h*.35}" fill="#5a4636"/><circle cx="${x}" cy="${150-h*.5}" r="${h*.32}" fill="#3e7d55"/><circle cx="${x+h*.12}" cy="${150-h*.62}" r="${h*.2}" fill="#5aa070"/>`;
+  let b='';
+  if(t==='tower')b=`<rect x="118" y="18" width="84" height="134" fill="${c}"/><rect x="176" y="18" width="26" height="134" fill="#000" opacity=".16"/><rect x="114" y="12" width="92" height="8" fill="#2b3a40"/>${win(122,24,76,124,5,10,.25)}`;
+  else if(t==='mid')b=`<rect x="58" y="58" width="204" height="94" fill="${c}"/><rect x="222" y="58" width="40" height="94" fill="#000" opacity=".14"/><rect x="52" y="50" width="216" height="10" fill="#2f3b3a"/>${win(64,64,192,84,9,4,.3)}<rect x="146" y="124" width="28" height="28" fill="#2f3b3a"/>`;
+  else if(t==='brick')b=`<rect x="78" y="44" width="164" height="108" fill="${c}"/><rect x="210" y="44" width="32" height="108" fill="#000" opacity=".15"/><rect x="72" y="38" width="176" height="9" fill="#e9dccb"/><rect x="78" y="84" width="164" height="3" fill="#e9dccb" opacity=".6"/>${win(86,50,148,96,6,4,.35)}<path d="M146 152v-22a14 14 0 0 1 28 0v22z" fill="#3a2a22"/>`;
+  else if(t==='town')b=[0,1,2].map(i=>{const x=78+i*56,y=62+(i%2)*8;return `<rect x="${x}" y="${y}" width="54" height="${152-y}" fill="${i===1?'#d9d2c3':c}"/><rect x="${x-3}" y="${y-6}" width="60" height="7" fill="#2b3433"/>${win(x+4,y+4,46,60,2,3,.4)}<rect x="${x+20}" y="128" width="14" height="24" fill="#24302d"/>`}).join('');
+  else b=`<rect x="100" y="86" width="120" height="66" fill="${c}"/><rect x="186" y="86" width="34" height="66" fill="#000" opacity=".14"/><path d="M92 90 160 44 228 90z" fill="#3b3f45"/><path d="M160 44 228 90h-20z" fill="#000" opacity=".2"/>${win(108,94,64,40,2,1,.6)}${win(186,94,30,40,1,1,.6)}<rect x="150" y="122" width="20" height="30" fill="#2a2c30"/>`;
+  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="sk${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd7e2"/><stop offset="1" stop-color="#eef4f1"/></linearGradient></defs>
+  <rect width="320" height="180" fill="url(#sk${k})"/>
+  <path d="M-10 150 L60 ${96+r()*14} L110 ${118+r()*10} L170 ${70+r()*12} L230 ${112+r()*10} L330 ${92+r()*16} L330 150z" fill="#a9c3c9" opacity=".7"/>
+  ${k%2?'<path d="M200 150 L262 66 L278 78 L290 70 L340 150z" fill="#e8eef0"/><path d="M262 66 L250 150 L200 150z" fill="#c9d6da" opacity=".6"/>':''}
+  <rect y="148" width="320" height="32" fill="#86ab8f"/><rect y="164" width="320" height="16" fill="#8f9a95"/>
+  ${b}${tree(34+r()*14,40+r()*20)}${tree(280+r()*16,38+r()*22)}<ellipse cx="160" cy="153" rx="120" ry="3" fill="#000" opacity=".1"/></svg>`;
+}
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TABS=[['home','Home','⌂'],['rent','Passport','✓'],['score','Score','%'],['find','Find','⌕'],['match','Match','$']];
+const STEPS=[
+  ['rent','Verify','Link bank, landlord confirms'],
+  ['findrent','Find a rental','Ranked by your verified fit'],
+  ['pm','Landlord side','Landlords find verified renters'],
+  ['score','Score','0-100, budget, what-ifs'],
+  ['findbuy','Shop homes','Real Seattle homes vs. your budget'],
+  ['match','Match','Grants, CoSign, lenders'],
+  ['lender','Lender pays','The lead a bank buys']
+];
+LISTINGS.push({n:'Cascade Property Group',addr:'2 bd unit near Broadway',hood:'Capitol Hill',rent:1900,from:0,ba:'1',sf:'820',url:null,art:'brick',c:'#6a5a7e',fee:50,sample:1});
+const PMI=6;
+const SAMP=[
+  {k:'s1',name:'Jordan P.',ini:'JP',ok:31,tot:31,late:0,inc:6500,ll:true,cok:true,sample:1},
+  {k:'s2',name:'Priya S.',ini:'PS',ok:14,tot:14,late:0,inc:5300,ll:true,cok:true,sample:1},
+  {k:'s3',name:'Luis M.',ini:'LM',ok:9,tot:10,late:1,inc:4200,ll:true,cok:false,sample:1}
+];
+function rmatch(o){
+  const r=o.ratio;
+  const a=r>=3?40:r>=2.5?30:r>=2?15:0,h=Math.max(0,Math.min(o.ok,12)/12*30-o.late*5);
+  return Math.max(0,Math.min(100,Math.round(a+h+(o.ll?10:0)+(o.cok?20:0))));
+}
+const mlabel=m=>m>=85?['Great match','']:m>=65?['Good match','']:m>=45?['Possible','a']:['Unlikely','r'];
+const savPts=(cur,rent)=>{const d=rent-cur;return d<=0?10:d<=300?6:d<=600?3:0};
+const fitFor=(c,rent)=>linked(c.u)?Math.round(rmatch({ratio:c.u.inc/rent,ok:c.ok,late:c.late,ll:c.u.ll===true,cok:c.u.credit>=620||c.ok>=12})*.9+savPts(c.u.rent,rent)):null;
+const vsNow=(u,rent)=>{const d=rent-u.rent;return d>0?`+${usd(d)}/mo vs. now: ${usd(d*12)} a year less toward a down payment`:d<0?`${usd(-d)}/mo less than now: ${usd(-d*12)} more a year toward a down payment`:'Same as your rent now'};
+let S;
+const fresh=()=>({who:'maria',tab:'home',side:'',mode:'rent',rflt:false,disc:{},inv:{},onbDone:{maria:1,ana:1},plus:{},target:{},inBudget:false,slide:0,seen:{},pulse:null,shared:{},listing:0,applied:{},progs:{},cosign:{},rev:[],p:JSON.parse(JSON.stringify(PEOPLE))});
+const $=id=>document.getElementById(id);
+const usd=n=>(n<0?'−':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US');
+const clamp=x=>Math.max(0,Math.min(1,x));
+const linked=u=>u.bank&&u.bank!=='scan';
+
+function calc(u){
+  u=u||S.p[S.who];
+  const L=linked(u),ok=L?u.paid.filter(x=>x==='ok').length:0,late=L?u.paid.length-ok:0;
+  const pay=Math.max(0,Math.min(.31*u.inc,.43*u.inc-u.debt));
+  const price=Math.round(pay/0.007005/5000)*5000;
+  const tg=S.target[u===S.p[S.who]?S.who:Object.keys(S.p).find(k=>S.p[k]===u)],home=tg!=null?HOMES[tg]:null;
+  const goal=(home?home.p:price)*.05,grantOk=u.inc*12<=150000,cityOk=u.city.startsWith('Seattle');
+  const matched=(grantOk?10000:0)+(cityOk?5000:0);
+  const covered=Math.min(goal,matched+u.savings);
+  const pts={rent:Math.max(0,Math.min(ok,12)/12*40-late*8)*(u.ll?1:.5),credit:clamp((u.credit-560)/200)*25,debt:clamp((.2-u.debt/u.inc)/.2)*20,save:clamp(covered/goal)*15};
+  const score=Math.round(pts.rent+pts.credit+pts.debt+pts.save);
+  return {u,ok,late,price,goal,home,pay,back:Math.max(0,.43*u.inc-u.debt),cosignMax:Math.round(pay/0.006373/5000)*5000,grantOk,cityOk,matched,covered,pts,score,months:score>=90?0:Math.ceil((90-score)/2),
+    stdOk:u.credit>=620,rentFirst:score>=70&&u.ll===true&&ok>=12&&u.debt/u.inc<=.43};
+}
+function earn(key,who,what,amt,per){if(!S.rev.some(r=>r.key===key))S.rev.push({key,who,what,amt,per})}
+
+const ic=(t,c)=>`<span class="ic ${c||''}">${t}</span>`;
+const row=(i,b,s,right)=>`<div class="row">${i}<div class="rt"><b>${b}</b><span>${s}</span></div>${right||''}</div>`;
+const when=(u,i)=>{const y=u.start+Math.floor(i/12),m=i%12,l=u.paid[i]==='late';return {d:`${MON[m]} ${l?9:1}, ${y}`,l}};
+
+const SLIDES=[
+  {art:'K',h:'Your rent can help you buy a home',p:'You already pay rent on time. KeyPath turns that record into proof lenders accept.'},
+  {art:'3',h:'Three steps to the keys',list:[['1','Verify: link your bank, your landlord confirms'],['2','Score: see how ready you are and what you can afford'],['3','Match: find down payment help and lenders']]},
+  {art:'$0',h:'Free for renters. You stay in control.',p:'Lenders only see your Rent Passport after you say yes, and you can stop sharing anytime. KeyPath never lends money.'}
+];
+function onboarding(){
+  const s=SLIDES[S.slide],last=S.slide===SLIDES.length-1;
+  return `<div class="art"><div class="disc">${s.art}</div></div>
+  <h3>${s.h}</h3>${s.p?`<p>${s.p}</p>`:`<ul>${s.list.map(l=>`<li><b>${l[0]}</b>${l[1]}</li>`).join('')}</ul>`}
+  <div class="dots">${SLIDES.map((_,i)=>`<i class="${i===S.slide?'on':''}"></i>`).join('')}</div>
+  <div class="btns">${last?'':`<button class="ghost" id="onbSkip">Skip</button>`}<button class="cta y" id="onbNext">${last?'Get started, free':'Next'}</button></div>`;
+}
+function nextStep(c){
+  const u=c.u,k=S.who;
+  if(!u.bank)return ['Link your bank to build your Rent Passport','Start','rent:linkBank'];
+  if(u.bank==='scan')return ['Finding your rent payments…'];
+  if(u.ll===false)return ['Ask your landlord to confirm, so lenders trust your record','Ask','rent:askLL'];
+  if(!S.seen[k+'score'])return [u.ll==='wait'?'While your landlord confirms, see your score':'See your Home Readiness Score and budget','See score','score:live1'];
+  if(u.ll==='wait')return ['Waiting for your landlord to confirm. Usually 1 to 2 days.'];
+  if(c.score<70)return [`Score ${c.score}. Reach 70 to unlock CoSign and lenders. Try a what-if.`,'Try it','score:wiBox'];
+  if(!S.shared[k])return ['You qualify. Review your matches and connect with lenders.','Go','match:connect'];
+  return ['You are connected. Lenders reach out within 2 business days.',null,null,1];
+}
+function coach(c){
+  const n=nextStep(c);
+  return `<div class="coach ${n[3]?'done':''}"><div class="rt"><span>${n[3]?'All set':'Next step'}</span><b>${n[0]}</b></div>${n[1]?`<button class="sm y" data-go="${n[2]}">${n[1]}</button>`:''}</div>`;
+}
+function checklist(c){
+  const u=c.u,k=S.who,items=[
+    ['Link your bank',linked(u),'rent:linkBank'],['Landlord confirms',u.ll===true,'rent:askLL'],['See your score',!!S.seen[k+'score'],'score:live1'],
+    ['Apply to a rental',LISTINGS.some((_,i)=>S.applied[k+i]),'findrent:rentList'],['Connect with lenders',!!S.shared[k],'match:connect']],n=items.filter(i=>i[1]).length;
+  if(n===items.length)return '';
+  return `<div class="card cl"><b>Getting started · ${n} of ${items.length}</b><div class="meter"><i style="width:${n/items.length*100}%"></i></div>
+  ${items.map((it,i)=>`<button data-go="${it[2]}" ${it[1]?'disabled':''}><span class="ic ${it[1]?'':'g'}">${it[1]?'✓':i+1}</span><span class="rt ${it[1]?'x':''}">${it[0]}</span>${it[1]?'':'<span class="lbl">›</span>'}</button>`).join('')}</div>`;
+}
+
+function vHome(c){
+  const u=c.u,stage=!linked(u)||!u.ll?0:c.score<70?1:S.shared[S.who]?3:2;
+  const stops=[['Verify',linked(u)&&u.ll?'Done':'Start here','rent'],['Score',linked(u)?c.score+'/100':'—','score'],['Match',usd(c.covered),'match'],['Keys',c.months?'~'+c.months+' mo':'Ready','match']];
+  const top=`<div class="card dark"><div class="lbl">Hi ${u.first}, your path to the keys</div>
+  <div class="path">${stops.map((s,i)=>`<button data-tab="${s[2]}" class="${i<stage?'done':i===stage?'now':''}"><i>${i<stage?'✓':i+1}</i><b>${s[0]}</b><span>${s[1]}</span></button>`).join('')}</div></div>`;
+  if(!linked(u))return top+checklist(c);
+  const inv=S.inv[S.who]&&!S.applied[S.who+PMI]?`<div class="coach done"><div class="rt"><span>New invite</span><b>Cascade Property Group invited you to apply for a 2 bd in Capitol Hill</b></div><button class="sm y" data-go="findrent:rentList">See</button></div>`:'';
+  const top3=LISTINGS.slice(0,6).map((l,i)=>[l,i,fitFor(c,l.rent)]).sort((a,b)=>b[2]-a[2]).slice(0,3);
+  return top+inv+checklist(c)+`<div class="card"><b>Rentals matched for you</b><span class="lbl">Ranked by how well your verified record fits</span>
+  ${top3.map(([l,i,m])=>{const g=mlabel(m);return row(ic(m),l.n,`${l.hood} · ${l.from?'from ':''}${usd(l.rent)}/mo`,`<span class="pill ${g[1]}">${g[0]}</span>`)}).join('')}
+  <button class="cta" data-step="findrent" style="margin-top:8px">See all rentals</button></div>
+  <div class="card">${row(ic('⌕'),'Ready to buy instead?',`Real Seattle homes checked against your ${usd(c.pay)}/mo budget`,`<button class="sm o" data-step="findbuy">Shop</button>`)}</div>`;
+}
+function checkSheet(c,i){
+  const u=c.u,L=LISTINGS[i],x=u.inc/L.rent,m=fitFor(c,L.rent),g=mlabel(m);
+  const checks=[
+    ['Income 2.5× rent',`You: ${x.toFixed(1)}× verified`,x>=2.5?'ok':'no'],
+    ['12+ months on-time rent',`You: ${c.ok} months`,c.ok>=12?'ok':'no'],
+    ['Credit 620+ or rent history',u.credit>=620?'Credit accepted':c.ok>=12?'Rent history accepted':'Not yet',(u.credit>=620||c.ok>=12)?'ok':'no'],
+    ['Deposit',`Often 1 month · ${usd(L.rent)}`,'w']];
+  const pass=checks.every(k=>k[2]!=='no'),done=S.applied[S.who+i];
+  return `<div class="row" style="padding:0 0 6px">${ic(m)}<div class="rt"><b style="font-size:19px">${L.n}</b><span>${L.addr} · ${L.from?'from ':''}${usd(L.rent)}/mo</span></div><span class="pill ${g[1]}">${g[0]}</span></div>
+  <p class="lbl" style="margin:6px 0 4px">${L.sample?'Screening rules set by this landlord on KeyPath (sample).':'Typical Seattle screening rules, not this building\'s own. Confirm with the landlord.'}</p>
+  ${checks.map(k=>row('',k[0],k[1],`<span class="chk ${k[2]==='no'?'no':k[2]==='w'?'w':''}">${k[2]==='no'?'✕':k[2]==='w'?'!':'✓'}</span>`)).join('')}
+  ${pass?`<div class="save" style="margin-top:10px"><b>Apply with your Rent Passport, free</b><div class="sub" style="margin:0">Skip a wasted ~${usd(L.fee)} screening fee</div></div>
+  <button class="cta" id="apply" data-i="${i}" ${done?'disabled':''}>${done?'Applied ✓ Passport sent':'Apply with KeyPath'}</button>`
+  :`<div class="save" style="background:var(--redbg);margin-top:10px"><b style="color:var(--red)">Skip this one for now</b><div class="sub" style="margin:0">KeyPath just saved you a ~${usd(L.fee)} fee on an application likely to be denied.</div></div>`}
+  <button class="ghost" id="cancel">Close</button>`;
+}
+function vFind(c){
+  return `<div class="tabs" role="group" aria-label="Rent or buy"><button data-mode="rent" aria-pressed="${S.mode==='rent'}">Rent</button><button data-mode="buy" aria-pressed="${S.mode==='buy'}">Buy</button></div>`+(S.mode==='buy'?vBuy(c):vFindRent(c));
+}
+function vFindRent(c){
+  const u=c.u,L=linked(u),disc=!!S.disc[S.who],canDisc=L&&u.ll===true;
+  let items=LISTINGS.map((l,i)=>[l,i,fitFor(c,l.rent)]).filter(x=>x[1]<PMI||S.inv[S.who]);
+  items.sort((a,b)=>(b[1]===PMI)-(a[1]===PMI)||(b[2]||0)-(a[2]||0));
+  if(S.rflt)items=items.filter(x=>x[2]>=65);
+  return `<h2>Rentals for you</h2><p class="sub">Real Seattle 2-bedrooms, ranked by how well you fit</p>
+  <div class="card dark"><div class="lbl">${L?'Your verified rent budget':'Estimated budget. Link your bank to see real matches'}</div><div class="big" style="font-size:40px">${usd(u.inc/2.5)}<span style="font-size:18px">/mo</span></div>
+  <div style="font-size:14px;margin-top:6px">Most Seattle landlords ask for income of 2.5× to 3× the rent.${L?` You have ${c.ok} verified on-time months.`:''}</div>
+  <div class="row" style="border-top:1px solid #2e6150;margin-top:12px;padding-bottom:0"><div class="rt"><b>Let landlords find me</b><span style="color:#bfd6cc">${!canDisc?'Verify your rent first':disc?'On: landlords see your verified summary, never your exact income':'Off: no landlord can see you'}</span></div><button class="sm ${disc?'o':'y'}" id="discover" ${canDisc?'':'disabled'}>${disc?'Turn off':'Turn on'}</button></div></div>
+  <div class="tabs" role="group" aria-label="Filter"><button data-rf="0" aria-pressed="${!S.rflt}">All</button><button data-rf="1" aria-pressed="${S.rflt}">Good matches</button></div>
+  <div id="rentList">${items.length?items.map(([l,i,m])=>{const g=m==null?['Link bank to match','a']:mlabel(m),inv=i===PMI,done=S.applied[S.who+i];
+  return `<div class="hc ${inv?'sel':''}"><div class="pic">${art(l.art,l.c,i)}${photo(l)}<span class="tag">${l.hood}${l.sample?' · Sample':''}</span></div>
+  <div class="lb"><div class="row" style="padding:0;align-items:flex-start"><div class="rt"><span class="p">${l.from?'From ':''}${usd(l.rent)}<small style="font-size:14px;color:var(--mute)">/mo</small></span><b>${l.n}</b><span>${l.addr}</span></div><span class="pill ${inv?'a':g[1]}">${inv?'Invited you':m==null?g[0]:m+'% · '+g[0]}</span></div>
+  <div class="facts"><span><b>2</b> bd</span><span><b>${l.ba}</b> ba</span>${l.sf?`<span><b>${l.sf}</b> sq ft</span>`:''}<span>Rent is ${Math.round(l.rent/u.inc*100)}% of your income</span></div>
+  <p class="lbl" style="margin:0 0 8px;color:${l.rent>u.rent?'var(--amberink)':'#18774a'}">${vsNow(u,l.rent)}</p>
+  <div class="la">${l.url?`<a href="${l.url}" target="_blank" rel="noopener">Redfin ↗</a>`:'<span class="lbl">Listed on KeyPath</span>'}<button class="sm ${done?'o':'y'}" data-l="${i}" ${L?'':'disabled'}>${done?'Applied ✓':'Check & apply'}</button></div></div></div>`}).join('')
+  :`<div class="empty">No good matches yet. Keep paying on time, or turn on Let landlords find me.</div>`}</div>
+  <p class="src">Real Seattle 2-bedroom rentals, rents checked on Redfin, Dec 6, 2026; they change often. Photos load live from Redfin; a drawing shows if they can't. Match uses income-to-rent, verified on-time months, landlord reference, credit or rent history, and how the rent compares with what you pay now. KeyPath is not affiliated with these buildings.</p>`;
+}
+function vPM(){
+  const unit=LISTINGS[PMI];
+  const ppl=Object.keys(S.p).filter(k=>S.disc[k]&&linked(S.p[k])).map(k=>{const c=calc(S.p[k]);return {k,name:c.u.name,ini:c.u.ini,ok:c.ok,tot:c.u.paid.length,late:c.late,inc:c.u.inc,ll:c.u.ll===true,cok:c.u.credit>=620||c.ok>=12}}).concat(SAMP);
+  ppl.forEach(p=>{p.ratio=p.inc/unit.rent;p.m=rmatch(p)});ppl.sort((a,b)=>b.m-a.m);
+  const mine=ppl.filter(p=>!p.sample).length;
+  return `<h2>Cascade Property Group</h2><p class="sub">KeyPath for landlords · sample company</p>
+  <div class="card dark"><div class="lbl">Open unit: 2 bd near Broadway, Capitol Hill · ${usd(unit.rent)}/mo</div><div class="big">${ppl.filter(p=>p.m>=65).length}</div>
+  <div style="font-size:14px;margin-top:6px">verified renters match your rules: income 2.5× rent, 12+ months of on-time rent</div></div>
+  ${mine?'':`<p class="lbl" style="margin:0 0 10px">Your demo renters show up here after they turn on Let landlords find me in Find › Rent.</p>`}
+  ${ppl.map(p=>{const g=mlabel(p.m),sent=S.inv[p.k];return `<div class="lead"><div class="row" style="padding:0">${ic(p.ini)}<div class="rt"><b>${p.name}</b><span>Verified by KeyPath · ${p.sample?'sample renter':'opted in today'}</span></div><span class="pill ${g[1]}">${p.m}% match</span></div>
+  <div class="kv"><span>On-time rent</span><span>${p.ok} of ${p.tot} months</span><span>Income vs. this rent</span><span>${p.ratio.toFixed(1)}×</span><span>Landlord reference</span><span>${p.ll?'Confirmed':'Pending'}</span><span>Credit or rent history</span><span>${p.cok?'Meets rules':'Not yet'}</span></div>
+  <div class="fee"><span class="lbl">Exact income and bank details stay private</span><button class="sm ${sent?'o':'y'}" data-inv="${p.k}" ${sent?'disabled':''}>${sent?'Invited ✓':'Invite to apply'}</button></div></div>`}).join('')}
+  <div class="card">${row(ic('$'),'What you pay KeyPath','$1 per unit per month · 150 units = $150/mo')}${row(ic('↓','a'),'Fewer bad applications','Every renter here is already verified')}
+  <details><summary>Fair housing and Seattle rules</summary><p>Matches use only verified rent history, income-to-rent and landlord references, never race, religion, family status, disability or other protected traits. Seattle's first-in-time rule still applies: an invite does not skip the line, and applications are reviewed in the order they arrive.</p></details></div>`;
+}
+
+function vRent(c){
+  const u=c.u;
+  if(!u.bank)return `<h2>Build your Rent Passport</h2><p class="sub">Two steps, about two minutes. Free.</p>
+  <div class="card">${row(ic('1','a'),'Link your bank','We find your rent payments automatically',`<button class="sm y" id="linkBank">Connect</button>`)}
+  ${row(ic('2','g'),'Landlord confirms','Amount and dates, so lenders trust it')}</div>
+  <div class="card dark"><div class="lbl">Why it matters</div><div style="font-size:15px;margin-top:6px">Under 5% of renters have rent on their credit report. Since 2021 Fannie Mae can count verified rent in mortgage approval.</div></div>`;
+  if(u.bank==='scan')return `<h2>Build your Rent Passport</h2><p class="sub">Reading 24 months of transactions</p>
+  <div class="card"><b>Looking for rent payments…</b><div class="scan"><i></i></div><span class="lbl">Matching recurring payments to ${u.landlord}</span></div>`;
+  const yrs={};u.paid.forEach((x,i)=>{const y=u.start+Math.floor(i/12);(yrs[y]=yrs[y]||[]).push(x)});
+  const tag=u.ll?'✓ Verified':'Bank only';
+  const years=Object.keys(yrs).map(y=>`<div class="yr"><span>${y}</span><span class="pill ${yrs[y].includes('late')||!u.ll?'a':''}">${yrs[y].includes('late')?'1 late':tag}</span></div>
+    <div class="grid12">${Array.from({length:12},(_,i)=>`<span class="m ${yrs[y][i]||''}"></span>`).join('')}</div>`).join('');
+  const last=u.paid.map((_,i)=>i).slice(-4).reverse();
+  const llRow=u.ll===true?row(ic('✓'),'Landlord confirmed',u.landlord):u.ll==='wait'?row(ic('…','a'),'Waiting for landlord',`Request sent to ${u.landlord}`):row(ic('2','a'),'Ask landlord to confirm','Turns "bank only" into verified',`<button class="sm y" id="askLL">Send</button>`);
+  return `<h2>Your Rent Passport</h2><p class="sub">${u.ll===true?'Verified from your bank and landlord':'Found from your bank, landlord not confirmed yet'}</p>
+  <div class="card dark"><div class="lbl">On-time payments</div><div class="big">${c.ok} <em>/ ${u.paid.length}</em></div>
+  <div style="margin-top:8px">${usd(u.rent)}/mo · ${u.city}</div></div>
+  <div class="card">${years}</div>
+  <div class="card">${row(ic('✓'),'Bank linked',u.bank)}${llRow}</div>
+  <div class="card"><b>Recent rent payments</b>${last.map(i=>{const w=when(u,i);return `<div class="tx"><span>${u.landlord}</span><span>${usd(u.rent)}</span><span>${w.d}</span><span class="${w.l?'late':''}">${w.l?'8 days late':'On time'}</span></div>`}).join('')}</div>
+  ${plusCard(c)}
+  <div class="card">${row(ic('↗','a'),'Share with lenders','Counts toward Fannie Mae approval',`<button class="sm o" data-tab="match">Go</button>`)}</div>`;
+}
+
+const BUREAUS=['Experian','Equifax','TransUnion'];
+function plusCard(c){
+  const u=c.u,on=S.plus[S.who],back=Math.min(24,c.ok);
+  if(!on)return `<div class="card" id="plusCard"><div class="row" style="padding:0">${ic('↑','a')}<div class="rt"><b>${u.credit?'Build credit with your rent':'Start a credit file with your rent'}</b><span>Report on-time rent to all 3 credit bureaus</span></div><span class="pill a">Plus</span></div>
+  <p class="lbl" style="margin:10px 0">Optional · $4.99/mo · cancel anytime. The rest of KeyPath stays free.</p>
+  <button class="cta y" id="plusOpen" ${u.ll!==true?'disabled':''}>${u.ll!==true?'Landlord must confirm first':'See KeyPath Plus'}</button></div>`;
+  return `<div class="card" id="plusCard"><div class="row" style="padding:0">${ic('↑')}<div class="rt"><b>Reporting to credit bureaus</b><span>KeyPath Plus · $4.99/mo · next report Jan 5, 2027</span></div><span class="pill">On</span></div>
+  ${BUREAUS.map(b=>row(ic('✓'),b,`${back} past months backfilled · updates monthly`)).join('')}
+  <p class="lbl" style="margin:8px 0">${u.credit?'':'A credit file now exists for you at all three bureaus. '}Late months are never reported. Newer scores (VantageScore 3.0 and 4.0, FICO 9 and 10T) count this; older mortgage scores do not, so we also send your passport to lenders directly.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm o" id="dispute">Dispute a month</button><button class="sm o" id="plusCancel">Cancel Plus</button></div></div>`;
+}
+function plusSheet(c){
+  const u=c.u,back=Math.min(24,c.ok);
+  return `<h3>KeyPath Plus</h3><p class="sub" style="margin:0"><b style="color:var(--forest)">$4.99 a month</b> · cancel anytime</p>
+  <ul><li>Your rent reported to Experian, Equifax and TransUnion every month</li>
+  <li>Your ${back} verified past months added on day one (we backfill up to 24)</li>
+  <li>On-time months only: a late month is never reported</li>
+  <li>Something wrong? Dispute it in the app; we answer within 30 days</li></ul>
+  <p class="sub">${u.credit?'Can raise newer credit scores.':'Creates your first credit file.'} KeyPath reports in the bureaus' Metro 2 format and follows the Fair Credit Reporting Act.</p>
+  <button class="cta y" id="plusStart">Start Plus · $4.99/mo</button><p class="lbl c" style="margin:8px 0 0">Demo only: no card is charged.</p><button class="ghost" id="cancel">Not now</button>`;
+}
+
+function profileSheet(c){
+  const u=c.u,L=linked(u),sh=S.shared[S.who],pl=S.plus[S.who],stdOk=c.stdOk;
+  return `<div class="ph"><span class="av">${u.ini}</span><div class="rt"><b style="font-size:20px">${u.name}</b><span>${u.city} · renter · ${usd(u.rent)}/mo</span></div></div>
+  <div class="sec">Your Rent Passport</div>
+  ${row(ic(L?'✓':'!',L?'':'a'),'Bank',L?u.bank+' · read-only':'Not linked',L?'':`<button class="sm y" data-go="rent:linkBank">Link</button>`)}
+  ${row(ic(u.ll===true?'✓':'!',u.ll===true?'':'a'),'Landlord',u.ll===true?u.landlord+' · confirmed':u.ll==='wait'?'Waiting for '+u.landlord:'Not confirmed yet')}
+  ${row(ic('$'),'Income',L?usd(u.inc)+'/mo · verified from deposits':'Verified after you link a bank')}
+  ${row(ic('#'),'Credit score',u.credit?u.credit+' · self-reported':'No credit file')}
+  ${L?row(ic('%'),'Home Readiness',c.score+' out of 100',`<button class="sm o" data-go="score:live1">View</button>`):''}
+  <div class="sec">KeyPath Plus</div>
+  ${row(ic('↑',pl?'':'a'),pl?'Reporting rent to 3 bureaus':'Not subscribed',pl?'$4.99/mo · next report Jan 5, 2027':'Optional · $4.99/mo',pl?`<button class="sm o" id="plusCancel">Cancel</button>`:`<button class="sm y" data-go="rent:plusCard">Learn</button>`)}
+  <div class="sec">Who can see your passport</div>
+  ${sh?(stdOk?row(ic('L'),'Lender A','Shared today'):'')+row(ic('CU'),'Credit union B','Shared today')+`<button class="sm o" id="stopShare" style="margin-top:6px">Stop sharing with all lenders</button>`
+     :row(ic('–','g'),'Lenders','See nothing until you tap Connect with lenders')}
+  ${row(ic('⌂',S.disc[S.who]?'':'g'),'Landlords',S.disc[S.who]?'Can find your verified summary, not your exact income':'Can\'t find you',(L&&u.ll===true)?`<button class="sm ${S.disc[S.who]?'o':'y'}" id="discover">${S.disc[S.who]?'Hide':'Allow'}</button>`:'')}
+  <div class="sec">Help</div>
+  ${row(ic('?'),'Replay the welcome tour','See how KeyPath works again',`<button class="sm o" id="replay">Replay</button>`)}
+  ${row(ic('✉'),'Contact support','help@keypath.example (demo)')}
+  <button class="ghost" id="cancel">Close</button>`;
+}
+
+function scoreTop(c){
+  const R=70,C=2*Math.PI*R,b=c.pts;
+  const parts=[['Rent history',b.rent,40],['Credit',b.credit,25],['Low debt',b.debt,20],['Down payment covered',b.save,15]];
+  return `<div class="card c"><div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="${R}" fill="none" stroke="#e5ebe8" stroke-width="18"/>
+  <circle cx="85" cy="85" r="${R}" fill="none" stroke="${c.score>=70?'#2DB672':'#F2B134'}" stroke-width="18" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-c.score/100)}"/></svg>
+  <div><b>${c.score}</b><span class="lbl">out of 100</span></div></div>
+  <span class="pill ${c.score<70?'a':''}">${c.months?`Ready in ~${c.months} months`:'Lender-ready now'}</span>
+  <p class="sub" style="margin:10px 0 0">You could afford a home up to</p><div class="price">${usd(c.price)}</div>
+  <p class="lbl" style="margin:2px 0 0">${usd(c.u.inc*12)}/yr · 6.5% rate · 5% down · 31% of income on housing</p></div>
+  <div class="card"><b>What makes your score</b>${parts.map(p=>`<div class="bk"><span>${p[0]}</span><b>${Math.round(p[1])} / ${p[2]}</b><span class="tr"><i style="width:${p[1]/p[2]*100}%"></i></span></div>`).join('')}
+  <p class="lbl" style="margin:6px 0 0">90+ means lender-ready. Rent counts half until your landlord confirms.</p>
+  <details><summary>How is this calculated?</summary><p><b>Rent history:</b> 12 or more verified on-time months earn all 40 points; each late payment costs 8.</p>
+  <p><b>Credit:</b> a score from 560 to 760 maps to 0 to 25 points.</p><p><b>Low debt:</b> the less of your income goes to car, card and student loan payments, the more points.</p>
+  <p><b>Down payment:</b> how much of a 5% down payment your savings and programs cover.</p>
+  <p><b>Budget:</b> housing up to 31% of your income, a 30-year loan at 6.5%, plus taxes and insurance.</p></details></div>`;
+}
+function scoreSteps(c){
+  const u=c.u,st=[];
+  st.push(c.ok>=12?[ic('✓'),'Rent history',`${c.ok} months verified`]:[ic('1','a'),'Keep paying rent on time',`${12-c.ok} more months for full points`]);
+  if(u.ll!==true)st.push([ic('!','a'),'Get landlord confirmation','Doubles your rent points']);
+  st.push(u.debt/u.inc<.1?[ic('✓'),'Debt is low',`${usd(u.debt)}/mo, ${Math.round(u.debt/u.inc*100)}% of income`]:[ic('↓','a'),'Lower monthly debt',`${usd(u.debt)}/mo now, ${Math.round(u.debt/u.inc*100)}% of income`]);
+  if(c.late)st.push([ic('!','r'),`${c.late} late payment`,'Each one costs 8 points']);
+  if(!u.credit)st.push([ic('!','a'),'No credit file yet','Credit union B can use your rent instead of a credit score']);
+  else if(u.credit<720)st.push([ic('↑','a'),'Pay down card to 30%',`Credit ${u.credit} to about 720: +${Math.round((720-u.credit)/200*25)} points`]);
+  if(u.ll===true&&!S.plus[S.who])st.push([ic('↑','a'),'Report rent to credit bureaus',`KeyPath Plus ${u.credit?'can raise newer credit scores':'starts your credit file'}, $4.99/mo`]);
+  if(c.covered<c.goal)st.push([ic('$','a'),'Close the down payment gap',`${usd(c.goal-c.covered)} still uncovered`]);
+  return `<div class="card"><b>Your next steps</b>${st.map(s=>row(s[0],s[1],s[2])).join('')}</div>`;
+}
+function vScore(c){
+  if(!linked(c.u))return `<h2>Home Readiness</h2><p class="sub">How close you are to buying</p><div class="card">${row(ic('!','a'),'Link your bank first','Your score starts from verified rent',`<button class="sm" data-tab="rent">Start</button>`)}</div>`;
+  const u=c.u,sl=(k,l,min,max,st,f)=>`<div class="wi"><label for="wi-${k}">${l}<span id="wv-${k}">${f(u[k])}</span></label><input type="range" id="wi-${k}" data-wi="${k}" min="${min}" max="${max}" step="${st}" value="${u[k]}"></div>`;
+  return `<h2>Home Readiness</h2><p class="sub">How close you are to buying</p><div id="live1">${scoreTop(c)}</div>
+  <div class="card" id="wiBox"><b>Try a what-if</b><span class="lbl">Drag to see how your score and budget change</span>
+  ${sl('credit','Credit score',500,820,2,cs)}${sl('debt','Monthly debt payments',0,2000,25,v=>usd(v))}${sl('savings','Savings for down payment',0,40000,100,v=>usd(v))}
+  <button class="sm o" id="wiReset" style="margin-top:6px">Back to my verified numbers</button></div>
+  <div id="live2">${scoreSteps(c)}</div>`;
+}
+
+const cost=h=>h.p*0.007005+h.hoa,costCo=h=>h.p*0.006373+h.hoa;
+function fit(c,h){
+  const co=c.score>=70;
+  if(cost(h)<=c.pay)return ['In budget',''];
+  if(co&&costCo(h)<=c.pay)return ['In budget with CoSign',''];
+  if(cost(h)<=c.back)return ['Stretch','a'];
+  if(co&&costCo(h)<=c.back)return ['Stretch with CoSign','a'];
+  return ['Over budget','r'];
+}
+function vBuy(c){
+  const u=c.u,tg=S.target[S.who],list=HOMES.map((h,i)=>[h,i]).filter(([h])=>!S.inBudget||fit(c,h)[0]!=='Over budget');
+  return `<h2>Homes for sale</h2><p class="sub">Real Seattle listings, checked against your budget</p>
+  <div class="card dark"><div class="lbl">${linked(u)?'Your budget with 5% down':'Estimated budget, before verifying rent'}</div><div class="big" style="font-size:40px">${usd(c.price)}</div>
+  <div style="font-size:14px;margin-top:6px">Housing budget ${usd(c.pay)}/mo (31% of income), lenders may stretch to ${usd(c.back)}/mo. HOA dues count. ${c.score>=70?'CoSign lowers your loan.':'CoSign unlocks at score 70.'}</div></div>
+  <div class="tabs" role="group" aria-label="Filter"><button data-flt="0" aria-pressed="${!S.inBudget}">All ${HOMES.length}</button><button data-flt="1" aria-pressed="${S.inBudget}">Within reach</button></div>
+  ${list.length?list.map(([h,i])=>{const f=fit(c,h),pay=cost(h),sel=tg===i;return `<div class="hc ${sel?'sel':''}"><div class="pic">${art(h.art,h.c,100+i)}${photo(h)}<span class="tag">${h.hood}${h.st!=='For sale'?' · '+h.st:''}</span></div>
+  <div class="lb"><div class="row" style="padding:0;align-items:flex-start"><div class="rt"><span class="p">${usd(h.p)}</span><b>${h.a}</b></div><span class="pill ${f[1]}">${f[0]}</span></div>
+  <div class="facts"><span><b>${h.bd}</b> bd</span><span><b>${h.ba}</b> ba</span><span><b>${h.sf.toLocaleString('en-US')}</b> sq ft</span><span>${h.type}</span></div>
+  <div class="kv" style="margin:0 0 10px"><span>5% down</span><span>${usd(h.p*.05)}</span><span>Loan, taxes, insurance</span><span>${usd(h.p*0.007005)}/mo</span><span>HOA dues</span><span>${usd(h.hoa)}/mo</span><span><b>Total monthly</b></span><span>${usd(pay)}/mo</span></div>
+  <div class="la"><a href="${h.url}" target="_blank" rel="noopener">MLS# ${h.mls} on Movoto ↗</a><button class="sm ${sel?'o':'y'}" data-target="${i}" ${sel?'disabled':''}>${sel?'Planning ✓':'Plan this home'}</button></div></div></div>`}).join('')
+  :`<div class="empty">Nothing within reach yet. Raise your score or turn on CoSign.</div>`}
+  <p class="src">Real listings with prices, HOA dues and status checked on Movoto, Dec 6, 2026; they change daily. Photos load live from Movoto; a drawing shows if they can't. Payment assumes 5% down, 6.5% for 30 years, plus taxes and insurance.</p>`;
+}
+
+function vMatch(c){
+  const P=c.home?c.home.p:c.price,u=c.u,pct=c.covered/c.goal*100,co=S.cosign[S.who],eq=P*.1,loan=P-c.goal,save=eq*0.006321;
+  const g5=P*1.2,back=g5*.1+(g5-P)*.15;
+  const prog=(id,name,s,ok,amt)=>row(ic('$'),name,s,ok?`<button class="sm ${S.progs[S.who+id]?'o':''}" data-prog="${id}" ${S.progs[S.who+id]?'disabled':''}>${S.progs[S.who+id]?'Started ✓':'Apply'}</button>`:`<span class="pill r">No</span>`);
+  const ready=c.score>=70&&u.ll===true;
+  return `<h2>Down Payment Match</h2><p class="sub">Help you qualify for, in one place</p>
+  <div class="card dark"><div class="lbl">Your down payment goal: 5% of ${c.home?`${c.home.a}, ${usd(P)}`:`your ${usd(P)} budget`}</div><div class="big" style="font-size:42px">${usd(c.goal)}</div>
+  <div class="bar"><i style="width:${pct}%"></i></div><div style="font-size:14px">${usd(c.covered)} covered: ${usd(u.savings)} savings + ${usd(c.matched)} in programs</div></div>
+  <div class="card"><b>Programs you qualify for</b>
+  ${prog('state','State first-time buyer grant',c.grantOk?'Up to $10,000 · income under $150k':'Income above the limit',c.grantOk)}
+  ${prog('city','City assistance loan',c.cityOk?'Up to $5,000 · 0% interest':'Not offered in your city yet',c.cityOk)}</div>
+  <div class="card"><div class="row" style="padding:0">${ic('%','a')}<div class="rt"><b>CoSign equity partner</b><span>${c.score>=70?'Puts in 10% of the price for a share of future value':'Unlocks at score 70'}</span></div>
+  <button class="sm y" id="cosign" ${c.score<70?'disabled':''}>${co?'Hide':'See deal'}</button></div>
+  ${co?`<div class="kv" style="margin-top:12px"><span>Partner puts in today</span><span>${usd(eq)}</span>
+  <span>Your loan</span><span>${usd(loan)} → ${usd(loan-eq)}</span>
+  <span>Monthly payment</span><span>${usd(-save)}/mo</span>
+  <span>If home gains 20% in 5 yrs, partner gets</span><span>${usd(back)}</span></div>
+  <p class="lbl" style="margin:8px 0 0">Sample terms: 10% of the home's value at sale or buyout, plus 15% of the gain. No monthly payment to the partner.</p>`:''}
+  <details><summary>What is shared equity?</summary><p>An investor helps pay your down payment and owns a small share of the home. It is not a loan: no interest and no monthly payment. When you sell, or buy them out later, they get their share of the home's value. You still own and live in the home.</p></details></div>
+  <div class="card"><b>Loans that fit you</b>
+  ${row(ic('L'),'Lender A · Standard loan','Sold to Fannie Mae. Needs credit 620+; your rent still helps approval',`<span class="pill ${ready&&c.stdOk?'':c.stdOk?'a':'r'}">${!c.stdOk?(u.credit?'Credit too low':'Needs a score'):ready?'Pre-checked':'Later'}</span>`)}
+  ${row(ic('CU'),'Credit union B · Rent-first loan','Kept in-house. Uses your Rent Passport and KeyPath score 70+, no credit score minimum',`<span class="pill ${c.rentFirst?'':'a'}">${c.rentFirst?'Pre-checked':'Score 70 needed'}</span>`)}
+  <details><summary>Why can a credit union skip the credit score?</summary><p>Most loans are sold to Fannie Mae or Freddie Mac, so they follow those rules. Credit unions and community banks keep some loans on their own books, so they set their own rules. Credit union B accepts 12+ months of verified rent and a KeyPath score of 70 or more in place of a credit score. That opens the door for the 26 million U.S. adults with no credit file.</p></details></div>
+  <button class="cta y" id="connect" ${S.shared[S.who]||!ready?'disabled':''}>${S.shared[S.who]?'Connected ✓ Lenders will reach out':!ready?'Verified rent and score 70 needed':'Connect with lenders'}</button>`;
+}
+
+function vLender(){
+  const leads=Object.keys(S.shared).map(k=>calc(S.p[k]));
+  return `<h2>Credit union B</h2><p class="sub">KeyPath lender portal</p>
+  <div class="card dark"><div class="lbl">Verified leads this week</div><div class="big">${leads.length}</div>
+  <div style="margin-top:8px;font-size:14px">Rent, income and a down payment plan already checked, shared with the buyer's consent</div></div>
+  ${leads.length?leads.map(c=>`<div class="lead"><div class="row" style="padding:0">${ic(c.u.ini)}<div class="rt"><b>${c.u.name}</b><span>${c.u.city} · consented today</span></div><span class="pill">Score ${c.score}</span></div>
+  <div class="kv"><span>Best fit</span><span>${c.rentFirst&&!c.stdOk?'Rent-first loan':'Standard or rent-first'}</span><span>Credit score</span><span>${cs(c.u.credit)}</span>
+  <span>Verified on-time rent</span><span>${c.ok} of ${c.u.paid.length} months</span><span>Monthly income</span><span>${usd(c.u.inc)}</span>
+  <span>Debt-to-income</span><span>${Math.round(c.u.debt/c.u.inc*100)}%</span><span>Target price</span><span>${usd(c.price)}</span>
+  <span>Down payment covered</span><span>${usd(c.covered)}</span><span>Fannie Mae rent credit</span><span>Eligible</span></div>
+  <div class="fee"><span>Lead fee to KeyPath</span><span>$250</span></div></div>`).join('')
+  :`<div class="empty">No consented leads yet.<br>Go to the renter's Match tab and tap <b>Connect with lenders</b>.</div>`}
+  <div class="card"><b>Our rent-first loan program</b><span class="lbl">Kept on our books, so we set the rules</span>
+  <div class="kv"><span>Credit score minimum</span><span>None</span><span>KeyPath Home Readiness</span><span>70+</span><span>Verified on-time rent</span><span>12+ months</span><span>Debt-to-income</span><span>Up to 43%</span><span>Down payment</span><span>5%, grants allowed</span></div></div>
+  <div class="card">${row(ic('⏱'),'Less underwriting work','Rent and income already verified')}${row(ic('↓','a'),'Lower cost per borrower','Instead of buying ads to find first-time buyers')}</div>`;
+}
+
+function talk(c){
+  const u=c.u;
+  if(S.side==='pm')return ['Step 3 · Landlord side',`Now the landlord's view. Renters who opted in show up already verified: on-time months, income compared with this rent, and a landlord reference. Exact income stays private. One tap invites them to apply${S.disc[S.who]?`; invite ${u.first} and the invite appears in ${u.first}'s Find tab`:''}. Property managers pay KeyPath $1 per unit a month.`];
+  if(S.side==='lender')return ['Step 7 · Lender pays',`This is the bank's side. With ${u.first}'s consent, the credit union gets a buyer whose rent and income are already verified. They pay KeyPath a flat ~$250 per lead, not tied to closing. Renters never pay.`];
+  if(S.tab==='find'&&S.mode==='rent')return ['Step 2 · Find a rental',linked(u)?`KeyPath ranks real Seattle rentals by how well ${u.first}'s verified record fits: income compared with rent, on-time months, landlord reference. Check & apply shows the screening rules first, so no wasted application fees. Turn on Let landlords find me, then go to step 3.`:`${u.first} hasn't linked a bank yet, so matches are locked. Verify first, then rentals rank themselves.`];
+  return {home:['Overview',linked(u)?`The home screen shows ${u.first}'s path to the keys, top rental matches, and any landlord invites.`:`${u.first} is new. The home screen shows the path to the keys: verify, score, match, keys. Go to Passport to start.`],
+  find:['Step 5 · Shop homes',''],
+  rent:['Step 1 · Verify',linked(u)?`${u.first}'s bank link found ${u.paid.length} rent payments${u.ll===true?' and the landlord confirmed them':'; next the landlord confirms them'}. That is a record lenders can use: Fannie Mae has counted rent since 2021. Optional KeyPath Plus, $4.99 a month, also reports it to all three credit bureaus${u.credit?'':', which gives someone like Ana her first credit file'}.`:`Tap Connect: ${u.first} links a bank, KeyPath finds the rent payments, then the landlord confirms. This is Zoey's Rent Passport.`],
+  score:['Step 4 · Score',`Rent, credit, debt and savings become one number: ${linked(u)?c.score:'—'} out of 100, a budget of ${usd(c.price)}, and next steps. Drag the what-if sliders to show how paying down a card moves the score.`],
+  buy:['Step 5 · Shop homes',`These are real Seattle homes for sale today. KeyPath checks the full monthly cost, including real HOA dues, against ${u.first}'s budget of ${usd(c.pay)} a month. Seattle condo HOAs can top $1,000 a month, which is why price alone misleads first-time buyers. Tap Plan this home and the down payment goal on Match switches to that home.`],
+  match:['Step 6 · Match',`KeyPath finds ${usd(c.matched)} in programs ${u.first} qualifies for, plus a CoSign partner who can put in 10%. That is Luckson's idea. ${u.credit?'':`Ana has no credit score, so a standard loan says no. Credit union B's rent-first loan, kept on its own books, takes her rent record instead. `}Then Connect with lenders shares the passport, with consent.`]}[S.tab==='find'?'buy':S.tab];
+}
+
+function render(){
+  const c=calc(),u=c.u,sc=$('screen'),y=sc.scrollTop;
+  const views={rent:vRent,home:vHome,score:vScore,find:vFind,match:vMatch};
+  const head=S.side?`<div class="top"><div class="logo"><span class="k">K</span>KeyPath <span class="lbl">for ${S.side==='pm'?'landlords':'lenders'}</span></div><span class="av" style="background:#e3efe9">${S.side==='pm'?'CP':'CU'}</span></div>`
+    :`<div class="top"><div class="logo"><span class="k">K</span>KeyPath</div><button class="av" id="profile" aria-label="Your profile">${u.ini}</button></div>`;
+  sc.innerHTML=head+(S.side==='lender'?vLender():S.side==='pm'?vPM():coach(c)+views[S.tab](c));
+  const ob=!S.side&&!S.onbDone[S.who];$('onb').classList.toggle('on',ob);if(ob)$('onb').innerHTML=onboarding();
+  if(!S.side&&!ob)S.seen[S.who+S.tab]=1;
+  $('nav').style.display=S.side?'none':'flex';
+  $('nav').innerHTML=TABS.map(t=>`<button data-tab="${t[0]}" ${t[0]===S.tab?'aria-current="page"':''}><i>${t[2]}</i>${t[1]}</button>`).join('');
+  $('people').innerHTML=Object.keys(PEOPLE).map(k=>`<button data-who="${k}" aria-pressed="${k===S.who}">${PEOPLE[k].name}<small>${PEOPLE[k].blurb}</small></button>`).join('');
+  const cur=S.side||(S.tab==='find'?'find'+S.mode:S.tab);
+  $('steps').innerHTML=STEPS.map((s,i)=>`<li><button data-step="${s[0]}" ${s[0]===cur?'aria-current="step"':''}><span class="n">${i+1}</span><span><b>${s[1]}</b><small>${s[2]}</small></span></button></li>`).join('');
+  const t=talk(c);$('talkH').textContent='Say this · '+t[0];$('talk').textContent=t[1];
+  $('ledger').innerHTML=S.rev.length?S.rev.map(r=>`<div><span>${r.what}<small>${r.who}</small></span><b>${money(r.amt)}${r.per||''}</b></div>`).join(''):`<div><span>Nothing yet<small>Apply to a listing, start Plus, connect lenders or open the CoSign deal</small></span></div>`;
+  const sum=f=>Math.round(S.rev.filter(f).reduce((a,r)=>a+r.amt,0)*100)/100;
+  $('total').textContent=money(sum(()=>1));$('rpaid').textContent=money(sum(r=>r.key.startsWith('plus')))+(sum(r=>r.key.startsWith('plus'))?'/mo':'');
+  $('talkNext').textContent=cur==='lender'?'Back to step 1':'Next step →';
+  if($('sheet').classList.contains('on')&&$('sheetBody').querySelector('.ph'))$('sheetBody').innerHTML=profileSheet(c);
+  if(S.keep)sc.scrollTop=y;S.keep=false;
+  if(S.pulse){const el=$(S.pulse);if(el){el.classList.add('pulse');el.scrollIntoView({block:'center'})}S.pulse=null}
+}
+function go(k){S.side='';if(k==='lender'||k==='pm')S.side=k;else if(k==='findrent'||k==='findbuy'){S.tab='find';S.mode=k.slice(4)}else S.tab=k;$('screen').scrollTop=0;closeSheet();render()}
+const curKey=()=>S.side||(S.tab==='find'?'find'+S.mode:S.tab);
+let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2800)}
+function openSheet(h){$('sheetBody').innerHTML=h;$('sheet').classList.add('on')}
+function closeSheet(){$('sheet').classList.remove('on')}
+const keep=()=>{S.keep=true;render()};
+
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG'){const x=e.target.src;[...LISTINGS,...HOMES].forEach(l=>{if(l.img===x)l.img=null});e.target.remove()}},true);
+document.addEventListener('input',e=>{
+  const k=e.target.dataset.wi;if(!k)return;
+  const u=S.p[S.who];u[k]=+e.target.value;
+  $('wv-'+k).textContent=k==='credit'?cs(u[k]):usd(u[k]);
+  const c=calc();$('live1').innerHTML=scoreTop(c);$('live2').innerHTML=scoreSteps(c);
+  const t=talk(c);$('talk').textContent=t[1];
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const u=S.p[S.who],d=b.dataset;
+  if(d.go){const [t,id]=d.go.split(':');S.pulse=id||null;go(t)}
+  else if(b.id==='onbNext'||b.id==='onbSkip'){if(b.id==='onbSkip'||S.slide===SLIDES.length-1){S.onbDone[S.who]=1;S.slide=0;go('home')}else{S.slide++;render()}}
+  else if(b.id==='talkNext'){const i=STEPS.findIndex(s=>s[0]===curKey());go(STEPS[(i+1)%STEPS.length][0])}
+  else if(d.tab)go(d.tab);
+  else if(d.step)go(d.step);
+  else if(d.who){S.who=d.who;go(curKey())}
+  else if(d.mode){S.mode=d.mode;keep()}
+  else if(d.rf){S.rflt=d.rf==='1';keep()}
+  else if(d.l){S.listing=+d.l;openSheet(checkSheet(calc(),S.listing))}
+  else if(d.inv){S.inv[d.inv]=1;earn('pmsub','Cascade Property Group (sample)','150 units × $1',150,'/mo');keep();const p=S.p[d.inv];toast(p?`Invite sent. ${p.first} sees it on Home and in Find › Rent.`:'Invite sent to this sample renter.')}
+  else if(b.id==='discover'){S.disc[S.who]=!S.disc[S.who];keep();toast(S.disc[S.who]?'Landlords can now find your verified summary. See step 3.':'Hidden. Landlords can no longer find you.')}
+  else if(d.bank){closeSheet();u.bank='scan';keep();const who=S.who;
+    setTimeout(()=>{S.p[who].bank=d.bank;render();toast(`Found ${S.p[who].paid.length} rent payments to ${S.p[who].landlord}`)},1600)}
+  else if(d.prog){S.progs[S.who+d.prog]=1;keep();toast('Application started. KeyPath pre-filled it from your passport.')}
+  else if(b.id==='linkBank')openSheet(`<h3>Link your bank</h3><p class="sub">Read-only. KeyPath can't move money.</p>${BANKS.map(n=>`<button class="opt" data-bank="${n}">${ic(n[0])}<b>${n}</b></button>`).join('')}<button class="ghost" id="cancel">Cancel</button>`);
+  else if(b.id==='askLL'){u.ll='wait';keep();const who=S.who;setTimeout(()=>{S.p[who].ll=true;render();toast(`${S.p[who].landlord} confirmed your rent. Passport verified.`)},1800)}
+  else if(d.target){S.target[S.who]=+d.target;keep();toast('Planning this home. Your down payment goal on Match now uses its price.')}
+  else if(d.flt){S.inBudget=d.flt==='1';keep()}
+  else if(b.id==='apply'){const i=+d.i,L=LISTINGS[i];S.applied[S.who+i]=1;earn(i===PMI?'pmsub':'pm'+i,i===PMI?'Cascade Property Group (sample)':'Partner property manager (sample)','150 units × $1',150,'/mo');closeSheet();keep();toast(L.sample?`Applied to ${L.n} with your Rent Passport.`:`Demo: Rent Passport shown to ${L.n}. Nothing is really sent.`)}
+  else if(b.id==='cosign'){S.cosign[S.who]=!S.cosign[S.who];if(S.cosign[S.who])earn('co'+S.who,'CoSign partner',`Platform fee for ${u.first}`,1000);keep()}
+  else if(b.id==='connect')openSheet(`<h3>Share your Rent Passport?</h3><p class="sub" style="margin:0">${calc().stdOk?'Lender A and Credit union B':'Credit union B'} will see:</p>
+    <ul><li>Your verified rent history</li><li>Income and Home Readiness Score</li><li>Your down payment plan</li></ul>
+    <p class="sub">You can stop sharing anytime. KeyPath never lends money.</p><button class="cta y" id="agree">Share and connect</button><button class="ghost" id="cancel">Not now</button>`);
+  else if(b.id==='cancel')closeSheet();
+  else if(b.id==='profile')openSheet(profileSheet(calc()));
+  else if(b.id==='stopShare'){S.shared[S.who]=0;keep();toast('Sharing stopped. Lenders can no longer see your passport.')}
+  else if(b.id==='replay'){closeSheet();S.onbDone[S.who]=0;S.slide=0;render()}
+  else if(b.id==='plusOpen')openSheet(plusSheet(calc()));
+  else if(b.id==='plusStart'){closeSheet();S.plus[S.who]=1;earn('plus'+S.who,'KeyPath Plus',`${u.first}'s subscription`,4.99,'/mo');S.pulse='plusCard';keep();toast(`Reporting started. ${calc().ok} months sent to all 3 bureaus.`)}
+  else if(b.id==='plusCancel'){S.plus[S.who]=0;S.rev=S.rev.filter(r=>r.key!=='plus'+S.who);keep();toast('Plus canceled. Months already reported stay on your file.')}
+  else if(b.id==='dispute')toast('Dispute opened. KeyPath and the bureaus answer within 30 days.');
+  else if(b.id==='agree'){closeSheet();S.shared[S.who]=1;const sc=calc().stdOk;if(sc)earn('la'+S.who,'Lender A',`Lead: ${u.first}`,250);earn('cu'+S.who,'Credit union B',`Lead: ${u.first}`,250);keep();toast(sc?'Shared with 2 lenders. See their side: step 7.':'Shared with Credit union B, the lender that fits. See step 7.')}
+  else if(b.id==='wiReset'){Object.assign(u,{credit:PEOPLE[S.who].credit,debt:PEOPLE[S.who].debt,savings:PEOPLE[S.who].savings});keep()}
+  else if(b.id==='payOk'||b.id==='payLate'){
+    if(!linked(u)){go('rent');toast('Link a bank first so KeyPath can see rent.');return}
+    const before=calc().score;u.paid.push(b.id==='payOk'?'ok':'late');S.side='';
+    if(S.tab!=='rent'&&S.tab!=='score')S.tab='rent';keep();const df=calc().score-before;
+    toast(b.id==='payOk'?`Rent verified on time. Score ${df>=0?'+':''}${df}.`:`Late payment recorded. Score ${df}.`)}
+  else if(b.id==='reset'){S=fresh();go('home');toast('Demo reset')}
+});
+S=fresh();render();
+}
+</script>
+</body>
+</html>
